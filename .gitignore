@@ -1,0 +1,17 @@
+# Dokumen & alat lokal (tidak diunggah)
+10_Creational_Design_Patterns_-_Singleton_Factory_Method_Builder.md
+tools/
+
+# IntelliJ
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/usage.statistics.xml
+.idea/shelf/
+.idea/dictionaries/
+
+# Output kompilasi
+out/
+*.class
+
+# OS
+.DS_Store
