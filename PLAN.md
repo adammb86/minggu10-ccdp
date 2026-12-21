@@ -1,7 +1,7 @@
 # Plan: Proyek Pendukung Materi Minggu 10 – Creational Design Patterns
 
 > Pattern: **Singleton**, **Factory Method** (didahului Simple Factory), **Builder**.
-> Status: **RENCANA SAJA, belum dikerjakan.** Eksekusi baru dimulai setelah ada instruksi dari user.
+> Status: **SELESAI** (21 Des 2026). Seluruh tugas T01–T45 dikerjakan dan repository di-push ke https://github.com/adammb86/minggu10-ccdp.
 > Plan ini ditulis sebagai **spesifikasi lengkap** agar bisa dikerjakan oleh model AI yang lebih murah tanpa perlu menebak.
 
 ---
