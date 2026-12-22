@@ -72,8 +72,45 @@ Same object? true
 ```
 
 ## Diagram Class
+
+### Before (package `before`)
+
 ```mermaid
 classDiagram
+    class Pasien {
+        -nama : String
+        +Pasien(nama: String)
+        +getNama() String
+    }
+    class PenomoranAntrean {
+        -nomor : int
+        +ambilNomor() String
+        +nomorTerakhir() String
+    }
+    class LoketPendaftaran {
+        -nama : String
+        -penomoran : PenomoranAntrean
+        +LoketPendaftaran(nama: String)
+        +daftar(p: Pasien) String
+    }
+    class PapanDisplay {
+        -penomoran : PenomoranAntrean
+        +tampilkan()
+    }
+    LoketPendaftaran ..> PenomoranAntrean
+    PapanDisplay ..> PenomoranAntrean
+    LoketPendaftaran ..> Pasien
+```
+
+### After (package `after`)
+
+```mermaid
+classDiagram
+    class Pasien {
+        -nama : String
+        +Pasien(nama: String)
+        +getNama() String
+    }
     class PenomoranAntrean {
         -nomor : int
         -PenomoranAntrean()
@@ -84,7 +121,8 @@ classDiagram
     class LoketPendaftaran {
         -nama : String
         -penomoran : PenomoranAntrean
-        +daftar(p) String
+        +LoketPendaftaran(nama: String)
+        +daftar(p: Pasien) String
     }
     class PapanDisplay {
         -penomoran : PenomoranAntrean
@@ -92,7 +130,22 @@ classDiagram
     }
     LoketPendaftaran ..> PenomoranAntrean
     PapanDisplay ..> PenomoranAntrean
+    LoketPendaftaran ..> Pasien
 ```
+
+### Varian: enum (package `enumversion`)
+
+```mermaid
+classDiagram
+    class PenomoranAntrean {
+        <<enum>>
+        INSTANCE
+        -nomor : AtomicInteger
+        +ambilNomor() String
+    }
+```
+
+Package `injection/` berisi `PenomoranAntrean` (constructor public), `LoketPendaftaran(String, PenomoranAntrean)`, dan `PapanDisplay(PenomoranAntrean)` — objek dibuat di `main()` lalu dikirim lewat constructor (lihat `## Singleton vs Dependency Injection`).
 
 ## Diagram Alur
 ```mermaid

@@ -75,27 +75,79 @@ Output `factorymethod.FactoryMethodDemo`:
 Factory Method menukar edit dengan class tambahan: tipe baru tidak menyentuh kode yang sudah teruji (slide 23).
 
 ## Diagram Class
+
 ```mermaid
 classDiagram
+    class Pelanggan {
+        -nama : String
+        -telepon : String
+        -digitKartu : String
+        +Pelanggan(nama, telepon, digitKartu)
+        +getNama() String
+        +getTelepon() String
+        +getDigitKartu() String
+    }
+    class Pesanan {
+        -id : String
+        -pelanggan : Pelanggan
+        -total : long
+        +Pesanan(id, pelanggan, total)
+        +getId() String
+        +getPelanggan() Pelanggan
+        +getTotal() long
+    }
     class PaymentGateway {
         <<interface>>
         +nama() String
-        +hitungBiayaAdmin(p) long
-        +bayar(p) String
+        +hitungBiayaAdmin(p: Pesanan) long
+        +bayar(p: Pesanan) String
+        +ringkasan(p: Pesanan) String
     }
-    class TransferBankGateway
-    class EWalletGateway
-    class KartuKreditGateway
-    class QrisGateway
+    class TransferBankGateway {
+        +nama() String
+        +hitungBiayaAdmin(p: Pesanan) long
+        +bayar(p: Pesanan) String
+    }
+    class EWalletGateway {
+        +nama() String
+        +hitungBiayaAdmin(p: Pesanan) long
+        +bayar(p: Pesanan) String
+    }
+    class KartuKreditGateway {
+        +nama() String
+        +hitungBiayaAdmin(p: Pesanan) long
+        +bayar(p: Pesanan) String
+    }
+    class QrisGateway {
+        +nama() String
+        +hitungBiayaAdmin(p: Pesanan) long
+        +bayar(p: Pesanan) String
+    }
     class Checkout {
         <<abstract>>
         #createGateway() PaymentGateway
-        +prosesPembayaran(p)
+        +prosesPembayaran(p: Pesanan)
     }
-    class TransferBankCheckout
-    class EWalletCheckout
-    class KartuKreditCheckout
-    class QrisCheckout
+    class TransferBankCheckout {
+        #createGateway() PaymentGateway
+    }
+    class EWalletCheckout {
+        #createGateway() PaymentGateway
+    }
+    class KartuKreditCheckout {
+        #createGateway() PaymentGateway
+    }
+    class QrisCheckout {
+        #createGateway() PaymentGateway
+    }
+    class GatewayFactory {
+        +create(metode: String)$ PaymentGateway
+    }
+    class CheckoutServiceBefore {
+        +bayar(p: Pesanan, metode: String)
+        +refund(p: Pesanan, metode: String)
+        +cetakStruk(p: Pesanan, metode: String)
+    }
     TransferBankGateway ..|> PaymentGateway
     EWalletGateway ..|> PaymentGateway
     KartuKreditGateway ..|> PaymentGateway
@@ -105,6 +157,12 @@ classDiagram
     KartuKreditCheckout --|> Checkout
     QrisCheckout --|> Checkout
     Checkout ..> PaymentGateway : creates
+    Checkout ..> Pesanan
+    GatewayFactory ..> PaymentGateway : creates
+    CheckoutServiceBefore ..> PaymentGateway : creates
+    CheckoutServiceBefore ..> Pesanan
+    PaymentGateway ..> Pesanan
+    Pesanan --> Pelanggan
 ```
 
 ## Diagram Alur

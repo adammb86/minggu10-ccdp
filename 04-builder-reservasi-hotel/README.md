@@ -68,8 +68,28 @@ Setiap nilai kini punya nama, nilai yang dilewati memakai default, dan `build()`
 
 ## Diagram Class
 
+### Before (package `before`)
+
 ```mermaid
 classDiagram
+    class Tamu {
+        -nama : String
+        -telepon : String
+        +Tamu(nama, telepon)
+        +getNama() String
+        +getTelepon() String
+    }
+    class TipeKamar {
+        <<enum>>
+        STANDARD
+        DELUXE
+        SUITE
+        +getHargaPerMalam() long
+        +getKapasitas() int
+    }
+    class Rupiah {
+        +format(n: long)$ String
+    }
     class Reservasi {
         -tamu : Tamu
         -tipeKamar : TipeKamar
@@ -81,10 +101,60 @@ classDiagram
         -permintaanKhusus : String
         -kodeVoucher : String
         -total : long
-        -Reservasi(b, total)
+        +Reservasi(tamu, tipeKamar, checkIn, jumlahMalam, jumlahTamu, sarapan, extraBed, permintaanKhusus, kodeVoucher)
+        +getTotal() long
+    }
+    Reservasi --> Tamu
+    Reservasi --> TipeKamar
+    Reservasi ..> Rupiah
+```
+
+### Builder (package `builder`)
+
+```mermaid
+classDiagram
+    class Tamu {
+        -nama : String
+        -telepon : String
+        +Tamu(nama, telepon)
+        +getNama() String
+        +getTelepon() String
+    }
+    class TipeKamar {
+        <<enum>>
+        STANDARD
+        DELUXE
+        SUITE
+        +getHargaPerMalam() long
+        +getKapasitas() int
+    }
+    class Rupiah {
+        +format(n: long)$ String
+    }
+    class Reservasi {
+        -tamu : Tamu
+        -tipeKamar : TipeKamar
+        -checkIn : LocalDate
+        -jumlahMalam : int
+        -jumlahTamu : int
+        -sarapan : boolean
+        -extraBed : boolean
+        -permintaanKhusus : String
+        -kodeVoucher : String
+        -total : long
+        -Reservasi(tamu, tipeKamar, checkIn, jumlahMalam, jumlahTamu, sarapan, extraBed, permintaanKhusus, kodeVoucher, total)
         +getTotal() long
     }
     class ReservasiBuilder {
+        -tamu : Tamu
+        -tipeKamar : TipeKamar
+        -checkIn : LocalDate
+        -jumlahMalam : int
+        -jumlahTamu : int
+        -sarapan : boolean
+        -extraBed : boolean
+        -permintaanKhusus : String
+        -kodeVoucher : String
         +ReservasiBuilder(tamu, tipeKamar, checkIn)
         +jumlahMalam(n) ReservasiBuilder
         +jumlahTamu(n) ReservasiBuilder
@@ -95,7 +165,9 @@ classDiagram
         +build() Reservasi
     }
     ReservasiBuilder ..> Reservasi : uses
-    Reservasi ..> TipeKamar
+    Reservasi --> Tamu
+    Reservasi --> TipeKamar
+    Reservasi ..> Rupiah
 ```
 
 ## Diagram Alur

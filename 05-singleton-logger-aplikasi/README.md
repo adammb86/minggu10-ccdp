@@ -98,10 +98,34 @@ Same object? true
 
 ## Diagram Class
 
+### Before (package `before`)
+
 ```mermaid
 classDiagram
     class Logger {
         -baris : List~String, String~
+        +tambah(isi: String)
+        +cetakSemua()
+    }
+    class AuthService {
+        -logger : Logger
+        +login(user: String)
+    }
+    class OrderService {
+        -logger : Logger
+        +buatPesanan(id: String)
+    }
+    AuthService ..> Logger
+    OrderService ..> Logger
+```
+
+### After (package `after`)
+
+```mermaid
+classDiagram
+    class Logger {
+        -baris : List~String, String~
+        -instance$ Logger
         -Logger()
         +getInstance()$ Logger
         +tambah(isi: String)
@@ -109,14 +133,34 @@ classDiagram
     }
     class AuthService {
         -logger : Logger
-        +login(user)
+        +login(user: String)
     }
     class OrderService {
         -logger : Logger
-        +buatPesanan(id)
+        +buatPesanan(id: String)
     }
     AuthService ..> Logger
     OrderService ..> Logger
+```
+
+### Varian thread-safe & enum
+
+```mermaid
+classDiagram
+    class SyncLogger {
+        -baris : List~String, String~
+        -SyncLogger()
+        +getInstance()$ SyncLogger
+        +tambah(isi: String)
+        +cetakSemua()
+    }
+    class EnumLogger {
+        <<enum>>
+        INSTANCE
+        -baris : List~String, String~
+        +tambah(isi: String)
+        +cetakSemua()
+    }
 ```
 
 ## Diagram Alur

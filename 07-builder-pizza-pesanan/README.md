@@ -66,6 +66,8 @@ Setiap nilai kini punya nama, nilai yang dilewati memakai default, dan `build()`
 
 ## Diagram Class
 
+### Before (package `before`)
+
 ```mermaid
 classDiagram
     class UkuranPizza {
@@ -74,6 +76,9 @@ classDiagram
         SEDANG
         BESAR
         +getHarga() long
+    }
+    class Rupiah {
+        +format(n: long)$ String
     }
     class Pizza {
         -pemesan : String
@@ -84,10 +89,54 @@ classDiagram
         -catatan : String
         -kodePromo : String
         -total : long
-        -Pizza(b, total)
+        +Pizza(pemesan, ukuran, rotiTepi, jumlahTopping, extraKeju, catatan, kodePromo)
+        +getTotal() long
+    }
+    Pizza --> UkuranPizza
+    Pizza ..> Rupiah
+```
+
+### Builder (package `builder`)
+
+```mermaid
+classDiagram
+    class UkuranPizza {
+        <<enum>>
+        KECIL
+        SEDANG
+        BESAR
+        +getHarga() long
+    }
+    class Rupiah {
+        +format(n: long)$ String
+    }
+    class Pizza {
+        -pemesan : String
+        -ukuran : UkuranPizza
+        -rotiTepi : String
+        -jumlahTopping : int
+        -extraKeju : boolean
+        -catatan : String
+        -kodePromo : String
+        -total : long
+        -Pizza(pemesan, ukuran, rotiTepi, jumlahTopping, extraKeju, catatan, kodePromo, total)
+        +getPemesan() String
+        +getUkuran() UkuranPizza
+        +getRotiTepi() String
+        +getJumlahTopping() int
+        +isExtraKeju() boolean
+        +getCatatan() String
+        +getKodePromo() String
         +getTotal() long
     }
     class PizzaBuilder {
+        -pemesan : String
+        -ukuran : UkuranPizza
+        -rotiTepi : String
+        -jumlahTopping : int
+        -extraKeju : boolean
+        -catatan : String
+        -kodePromo : String
         +PizzaBuilder(pemesan, ukuran)
         +rotiTepi(s) PizzaBuilder
         +jumlahTopping(n) PizzaBuilder
@@ -97,7 +146,8 @@ classDiagram
         +build() Pizza
     }
     PizzaBuilder ..> Pizza : uses
-    Pizza ..> UkuranPizza
+    Pizza --> UkuranPizza
+    Pizza ..> Rupiah
 ```
 
 ## Diagram Alur

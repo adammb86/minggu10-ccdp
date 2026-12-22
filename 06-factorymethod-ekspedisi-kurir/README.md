@@ -73,24 +73,58 @@ Factory Method menukar edit dengan class tambahan: kurir baru tidak menyentuh ko
 
 ```mermaid
 classDiagram
+    class Paket {
+        -id : String
+        -alamat : String
+        +Paket(id, alamat)
+        +getId() String
+        +getAlamat() String
+    }
     class Kurir {
         <<interface>>
         +kirim(paket: Paket)
         +lacak(paket: Paket)
     }
-    class JneKurir
-    class JntKurir
-    class SicepatKurir
-    class AnterajaKurir
+    class JneKurir {
+        +kirim(paket: Paket)
+        +lacak(paket: Paket)
+    }
+    class JntKurir {
+        +kirim(paket: Paket)
+        +lacak(paket: Paket)
+    }
+    class SicepatKurir {
+        +kirim(paket: Paket)
+        +lacak(paket: Paket)
+    }
+    class AnterajaKurir {
+        +kirim(paket: Paket)
+        +lacak(paket: Paket)
+    }
     class Pengiriman {
         <<abstract>>
         #create() Kurir
         +kirimPaket(p: Paket)
     }
-    class JnePengiriman
-    class JntPengiriman
-    class SicepatPengiriman
-    class AnterajaPengiriman
+    class JnePengiriman {
+        #create() Kurir
+    }
+    class JntPengiriman {
+        #create() Kurir
+    }
+    class SicepatPengiriman {
+        #create() Kurir
+    }
+    class AnterajaPengiriman {
+        #create() Kurir
+    }
+    class KurirFactory {
+        +create(kode: String)$ Kurir
+    }
+    class KirimServiceBefore {
+        +kirim(p: Paket, kode: String)
+        +lacak(p: Paket, kode: String)
+    }
     JneKurir ..|> Kurir
     JntKurir ..|> Kurir
     SicepatKurir ..|> Kurir
@@ -100,6 +134,11 @@ classDiagram
     SicepatPengiriman --|> Pengiriman
     AnterajaPengiriman --|> Pengiriman
     Pengiriman ..> Kurir : creates
+    Pengiriman ..> Paket
+    KurirFactory ..> Kurir : creates
+    KirimServiceBefore ..> Kurir : creates
+    KirimServiceBefore ..> Paket
+    Kurir ..> Paket
 ```
 
 ## Diagram Alur

@@ -1128,7 +1128,7 @@ Di bawah tabel: *"Tahap 2–4, 5–7, dan 8–10 boleh dikerjakan di hari yang b
 | 2 | `## Posisi di Alur Belajar` | "Tahap X–Y pada Alur Belajar Minggu 10" + link `../README.md` |
 | 3 | `## Masalah (Before)` | Potongan kode before + output before |
 | 4 | `## Solusi (After)` | Potongan kode inti dengan penanda `// (1)...` |
-| 5 | `## Diagram Class` | Mermaid `classDiagram` |
+| 5 | `## Diagram Class` | Mermaid `classDiagram` lengkap sesuai aturan 15.5: semua class materi (termasuk package `model`), anggota sesuai source, relasi sesuai kode |
 | 6 | `## Diagram Alur` | Mermaid `flowchart` atau `sequenceDiagram` |
 | 7 | `## Pemetaan Komponen` | Tabel peran pattern -> class |
 | 8 | `## Struktur Folder` | Tree `src/` |
@@ -1167,6 +1167,11 @@ Aturan: setiap langkah punya File, Kenapa sekarang, Tulis, kode lengkap, dan Cek
 - Stereotype ditulis `<<interface>>`, `<<abstract>>`, `<<enum>>` di dalam blok class.
 - Jangan memakai karakter `«»`, tanda kutip di nama class, atau generic `<T>`; ganti `Map<String, X>` dengan `Map~String, X~`.
 - Label panah pendek tanpa tanda baca khusus, mis. `Reminder ..> Sender : creates`.
+- **Diagram class wajib memuat SEMUA class materi pada kode `src`**, terutama class di package `model` (mis. `Anggota`, `Buku`, `Pasien`, `Pelanggan`, `Pesanan`, `Tamu`, `TipeKamar`, `Rupiah`, `Paket`, `UkuranPizza`). Class demo (`*Demo`) dan `Main` tidak wajib digambar.
+- Anggota class (field dan method) ditulis sesuai source: nama dan tipe sama persis, dan jangan menampilkan anggota yang tidak ada di kode.
+- Relasi mengikuti pemakaian nyata di kode: `..>` untuk uses/membuat, `..|>` untuk `implements`, `--|>` untuk `extends`, `-->` untuk menyimpan referensi (field).
+- Static ditandai `$`, mis. `-instance$ LibraryConfig` dan `+getInstance()$ LibraryConfig`.
+- Class bernama sama di package berbeda (mis. `before` vs `after`/`builder`) digambar pada **blok diagram terpisah** yang diberi subjudul, karena satu blok tidak boleh memuat dua class dengan nama sama.
 - Contoh alur belajar:
 ```mermaid
 flowchart LR
@@ -1319,5 +1324,6 @@ grep -rnE "case .*->" 0*/src
 - [ ] Setiap README punya 15 bagian; urutan pembuatan class bisa diikuti dari nol.
 - [ ] README induk memuat Alur Belajar Minggu 10 (tabel + diagram).
 - [ ] Tidak ada konten slide 44–48 di file mana pun: `grep -rniE "self reflection|case [1-4]" --include=*.md 0*/ README.md` -> kosong.
+- [ ] Diagram class di setiap README memuat semua class materi (termasuk package `model`) dengan anggota & relasi sesuai kode, memakai aturan 15.5.
 - [ ] Project 05–07 terverifikasi `SEMUA LULUS`; README-nya memuat bagian 15.3 dengan bagian Latihan "belum ada".
 - [ ] `tools/` dan file materi tidak ada di `git ls-files`; `PLAN.md` ada.

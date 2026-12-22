@@ -75,10 +75,13 @@ Same object? true
 ```
 
 ## Diagram Class
+
+### Singleton (package `singleton.after`)
+
 ```mermaid
 classDiagram
     class LibraryConfig {
-        -instance : LibraryConfig$
+        -instance$ LibraryConfig
         -fineRate : double
         -LibraryConfig()
         +getInstance()$ LibraryConfig
@@ -91,16 +94,200 @@ classDiagram
     }
     class LateFeeCalculator {
         -config : LibraryConfig
-        +hitung(buku, hariTerlambat) double
+        +hitung(buku: Buku, hariTerlambat: int) double
     }
     class ReportService {
         -config : LibraryConfig
         +cetak()
     }
+    class Buku {
+        -judul : String
+        -harga : int
+        +getJudul() String
+        +getHarga() int
+    }
     AdminPage ..> LibraryConfig
     LateFeeCalculator ..> LibraryConfig
     ReportService ..> LibraryConfig
+    LateFeeCalculator ..> Buku
 ```
+
+Versi `before` (package `singleton.before`) berisi class yang sama tetapi tanpa langkah Singleton: constructor `LibraryConfig` public dan setiap client membuat `new LibraryConfig()` sendiri.
+
+### Singleton – varian (Cookies & thread safety)
+
+```mermaid
+classDiagram
+    class Cookies {
+        -cookies$ Cookies
+        -Cookies()
+        +getCookies()$ Cookies
+        +lakukanSesuatu()
+    }
+    class InstanceCounter {
+        +LAZY$ AtomicInteger
+        +SYNC$ AtomicInteger
+        +HOLDER$ AtomicInteger
+        +ENUM$ AtomicInteger
+    }
+    class LazyConfig {
+        -LazyConfig()
+        +getInstance()$ LazyConfig
+        +getFineRate() double
+    }
+    class SynchronizedConfig {
+        -SynchronizedConfig()
+        +getInstance()$ SynchronizedConfig
+        +getFineRate() double
+    }
+    class HolderConfig {
+        -HolderConfig()
+        +getInstance()$ HolderConfig
+        +getFineRate() double
+    }
+    class EnumConfig {
+        <<enum>>
+        INSTANCE
+        +getFineRate() double
+    }
+    LazyConfig ..> InstanceCounter
+    SynchronizedConfig ..> InstanceCounter
+    HolderConfig ..> InstanceCounter
+    EnumConfig ..> InstanceCounter
+```
+
+### Factory Method (product, creator, Simple Factory, before)
+
+```mermaid
+classDiagram
+    class Anggota {
+        -nama : String
+        -email : String
+        -telepon : String
+        -chatId : String
+        +getNama() String
+        +getEmail() String
+        +getTelepon() String
+        +getChatId() String
+    }
+    class Buku {
+        -judul : String
+        -harga : int
+        +getJudul() String
+        +getHarga() int
+    }
+    class Sender {
+        <<interface>>
+        +kirim(anggota: Anggota, pesan: String)
+    }
+    class EmailSender {
+        +kirim(anggota: Anggota, pesan: String)
+    }
+    class WhatsappSender {
+        +kirim(anggota: Anggota, pesan: String)
+    }
+    class TelegramSender {
+        +kirim(anggota: Anggota, pesan: String)
+    }
+    class Reminder {
+        <<abstract>>
+        #create() Sender
+        +remind(a: Anggota)
+        +remind(a: Anggota, pesan: String)
+    }
+    class EmailReminder {
+        #create() Sender
+    }
+    class WhatsappReminder {
+        #create() Sender
+    }
+    class TelegramReminder {
+        #create() Sender
+    }
+    class SenderFactory {
+        +create(kanal: String)$ Sender
+    }
+    class ReminderService {
+        +remind(a: Anggota, kanal: String)
+    }
+    class LibraryServiceBefore {
+        +kirimPengingat(a: Anggota, kanal: String, msg: String)
+        +pinjam(a: Anggota, b: Buku, kanal: String)
+        +kembalikan(a: Anggota, b: Buku, kanal: String)
+    }
+    EmailSender ..|> Sender
+    WhatsappSender ..|> Sender
+    TelegramSender ..|> Sender
+    EmailReminder --|> Reminder
+    WhatsappReminder --|> Reminder
+    TelegramReminder --|> Reminder
+    Reminder ..> Sender : creates
+    SenderFactory ..> Sender : creates
+    ReminderService ..> SenderFactory
+    LibraryServiceBefore ..> Sender : creates
+    Sender ..> Anggota
+    LibraryServiceBefore ..> Buku
+```
+
+### Builder (product + builder + model)
+
+```mermaid
+classDiagram
+    class Anggota {
+        -nama : String
+        -email : String
+        -telepon : String
+        -chatId : String
+        +getNama() String
+        +getEmail() String
+        +getTelepon() String
+        +getChatId() String
+    }
+    class Buku {
+        -judul : String
+        -harga : int
+        +getJudul() String
+        +getHarga() int
+    }
+    class BookLoan {
+        -anggota : Anggota
+        -buku : Buku
+        -dueInDays : int
+        -kanal : String
+        -note : String
+        -reminder : boolean
+        -sms : boolean
+        -BookLoan(anggota, buku, dueInDays, kanal, note, reminder, sms)
+        +getAnggota() Anggota
+        +getBuku() Buku
+        +getDueInDays() int
+        +getKanal() String
+        +getNote() String
+        +isReminder() boolean
+        +isSms() boolean
+    }
+    class BookLoanBuilder {
+        -anggota : Anggota
+        -buku : Buku
+        -dueInDays : int
+        -kanal : String
+        -note : String
+        -reminder : boolean
+        -sms : boolean
+        +BookLoanBuilder(anggota: Anggota, buku: Buku)
+        +dueInDays(n) BookLoanBuilder
+        +notifyVia(k) BookLoanBuilder
+        +note(n) BookLoanBuilder
+        +withReminder() BookLoanBuilder
+        +viaSms() BookLoanBuilder
+        +build() BookLoan
+    }
+    BookLoanBuilder ..> BookLoan : uses
+    BookLoan --> Anggota
+    BookLoan --> Buku
+```
+
+Package `builder.before` berisi `BookLoan` versi constructor publik 7 argumen (lihat `## Masalah`).
 
 ## Diagram Alur
 ```mermaid
