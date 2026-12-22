@@ -9,7 +9,7 @@ import model.TipeKamar;
 public class Latihan3Demo {
     public static void main(String[] args) {
         Tamu sinta = new Tamu("Sinta", "0813-3333");
-        Reservasi asli = new Reservasi.Builder(sinta, TipeKamar.DELUXE, LocalDate.now().plusDays(3))
+        Reservasi asli = new ReservasiBuilder(sinta, TipeKamar.DELUXE, LocalDate.now().plusDays(3))
                 .jumlahMalam(2)
                 .jumlahTamu(3)
                 .denganExtraBed()

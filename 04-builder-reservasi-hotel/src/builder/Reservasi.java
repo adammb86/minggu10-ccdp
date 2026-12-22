@@ -18,17 +18,17 @@ public class Reservasi {
     private final String kodeVoucher;
     private final long total;
 
-    // (4) constructor produk private
-    private Reservasi(Builder b, long total) {
-        this.tamu = b.tamu;
-        this.tipeKamar = b.tipeKamar;
-        this.checkIn = b.checkIn;
-        this.jumlahMalam = b.jumlahMalam;
-        this.jumlahTamu = b.jumlahTamu;
-        this.sarapan = b.sarapan;
-        this.extraBed = b.extraBed;
-        this.permintaanKhusus = b.permintaanKhusus;
-        this.kodeVoucher = b.kodeVoucher;
+    // (4) constructor produk tidak public, hanya ReservasiBuilder yang memakai
+    Reservasi(Tamu tamu, TipeKamar tipeKamar, LocalDate checkIn, int jumlahMalam, int jumlahTamu, boolean sarapan, boolean extraBed, String permintaanKhusus, String kodeVoucher, long total) {
+        this.tamu = tamu;
+        this.tipeKamar = tipeKamar;
+        this.checkIn = checkIn;
+        this.jumlahMalam = jumlahMalam;
+        this.jumlahTamu = jumlahTamu;
+        this.sarapan = sarapan;
+        this.extraBed = extraBed;
+        this.permintaanKhusus = permintaanKhusus;
+        this.kodeVoucher = kodeVoucher;
         this.total = total;
     }
 
@@ -78,73 +78,5 @@ public class Reservasi {
             s = s + ", catatan: " + permintaanKhusus;
         }
         return s;
-    }
-
-    public static class Builder {
-        // (1) nilai wajib di constructor Builder
-        private final Tamu tamu;
-        private final TipeKamar tipeKamar;
-        private final LocalDate checkIn;
-        private int jumlahMalam = 1;
-        private int jumlahTamu = 1;
-        private boolean sarapan = false;
-        private boolean extraBed = false;
-        private String permintaanKhusus = "";
-        private String kodeVoucher = null;
-
-        public Builder(Tamu tamu, TipeKamar tipeKamar, LocalDate checkIn) {
-            this.tamu = tamu;
-            this.tipeKamar = tipeKamar;
-            this.checkIn = checkIn;
-        }
-
-        // (2) langkah opsional mengembalikan this
-        public Builder jumlahMalam(int n) {
-            jumlahMalam = n;
-            return this;
-        }
-
-        public Builder jumlahTamu(int n) {
-            jumlahTamu = n;
-            return this;
-        }
-
-        public Builder denganSarapan() {
-            sarapan = true;
-            return this;
-        }
-
-        public Builder denganExtraBed() {
-            extraBed = true;
-            return this;
-        }
-
-        public Builder permintaanKhusus(String s) {
-            permintaanKhusus = s;
-            return this;
-        }
-
-        public Builder kodeVoucher(String s) {
-            kodeVoucher = s;
-            return this;
-        }
-
-        // (3) build() memeriksa dulu
-        public Reservasi build() {
-            if (checkIn.isBefore(LocalDate.now())) {
-                throw new IllegalStateException("tanggal check-in tidak boleh di masa lalu");
-            }
-            if (jumlahMalam <= 0) {
-                throw new IllegalStateException("jumlahMalam harus lebih dari 0");
-            }
-            if (jumlahTamu > tipeKamar.getKapasitas() + (extraBed ? 1 : 0)) {
-                throw new IllegalStateException("jumlah tamu " + jumlahTamu + " melebihi kapasitas " + tipeKamar + " (" + tipeKamar.getKapasitas() + (extraBed ? " + 1 extra bed" : "") + ")");
-            }
-            if (kodeVoucher != null && !kodeVoucher.startsWith("HTL-")) {
-                throw new IllegalStateException("kode voucher harus diawali HTL-");
-            }
-            long total = jumlahMalam * (tipeKamar.getHargaPerMalam() + (extraBed ? 100000 : 0) + (sarapan ? jumlahTamu * 50000 : 0));
-            return new Reservasi(this, total);
-        }
     }
 }

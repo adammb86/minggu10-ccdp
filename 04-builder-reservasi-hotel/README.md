@@ -34,7 +34,7 @@ Ups: argumen sarapan dan extraBed tertukar, tetapi tetap compile.
 ## Solusi (After)
 
 ```java
-Reservasi r = new Reservasi.Builder(sinta, TipeKamar.DELUXE, LocalDate.now().plusDays(3))
+Reservasi r = new ReservasiBuilder(sinta, TipeKamar.DELUXE, LocalDate.now().plusDays(3))
         .jumlahMalam(2)
         .jumlahTamu(3)
         .denganExtraBed()
@@ -84,17 +84,17 @@ classDiagram
         -Reservasi(b, total)
         +getTotal() long
     }
-    class Builder {
-        +Builder(tamu, tipeKamar, checkIn)
-        +jumlahMalam(n) Builder
-        +jumlahTamu(n) Builder
-        +denganSarapan() Builder
-        +denganExtraBed() Builder
-        +permintaanKhusus(s) Builder
-        +kodeVoucher(s) Builder
+    class ReservasiBuilder {
+        +ReservasiBuilder(tamu, tipeKamar, checkIn)
+        +jumlahMalam(n) ReservasiBuilder
+        +jumlahTamu(n) ReservasiBuilder
+        +denganSarapan() ReservasiBuilder
+        +denganExtraBed() ReservasiBuilder
+        +permintaanKhusus(s) ReservasiBuilder
+        +kodeVoucher(s) ReservasiBuilder
         +build() Reservasi
     }
-    Reservasi ..> Builder
+    ReservasiBuilder ..> Reservasi : uses
     Reservasi ..> TipeKamar
 ```
 
@@ -102,7 +102,7 @@ classDiagram
 
 ```mermaid
 flowchart TD
-    A[new Reservasi.Builder sinta DELUXE checkIn] --> B[.jumlahMalam 2]
+    A[new ReservasiBuilder sinta DELUXE checkIn] --> B[.jumlahMalam 2]
     B --> C[.jumlahTamu 3]
     C --> D[.denganExtraBed]
     D --> E[.denganSarapan]
@@ -117,7 +117,7 @@ flowchart TD
 | Peran pattern | Class |
 | --- | --- |
 | Product | `builder.Reservasi` |
-| Builder | `builder.Reservasi.Builder` |
+| Builder | `builder.ReservasiBuilder` |
 | Nilai wajib | `tamu`, `tipeKamar`, `checkIn` (constructor Builder) |
 | Validasi | `build()` (4 aturan berurutan) |
 | Director (latihan) | `kuncijawaban.latihan4.PaketReservasi` |
@@ -129,7 +129,7 @@ src/
 ├── Main.java
 ├── model/      Tamu, TipeKamar, Rupiah
 ├── before/     Reservasi, BeforeDemo
-├── builder/    Reservasi, BuilderDemo
+├── builder/    Reservasi, ReservasiBuilder, BuilderDemo
 └── kuncijawaban/ latihan1..latihan4
 ```
 
@@ -165,23 +165,23 @@ src/
 
 **Kenapa sekarang:** produk untuk Builder di langkah berikutnya.
 
-**Tulis:** field `private final` untuk 9 field + `long total`; constructor `private Reservasi(Builder b, long total)`; getter semua field; `toString()` dengan format slide plus `", catatan: " + permintaanKhusus` hanya jika tidak kosong.
+**Tulis:** field `private final` untuk 9 field + `long total`; constructor package-private `Reservasi(tamu, tipeKamar, checkIn, jumlahMalam, jumlahTamu, sarapan, extraBed, permintaanKhusus, kodeVoucher, total)`; getter semua field; `toString()` dengan format slide plus `", catatan: " + permintaanKhusus` hanya jika tidak kosong.
 
-**Cek:** `new Reservasi(...)` di luar class -> compile error.
+**Cek:** `new Reservasi(...)` di luar package `builder` -> compile error.
 
-### Langkah 5 – Builder: field wajib + constructor, field opsional + default
+### Langkah 5 – ReservasiBuilder: field wajib + constructor, field opsional + default
 
-**File:** `src/builder/Reservasi.java` (inner class)
+**File:** `src/builder/ReservasiBuilder.java` (class terpisah, relasi uses ke `Reservasi`)
 
-**Kenapa sekarang:** nilai wajib di constructor Builder; sisanya opsional dengan default.
+**Kenapa sekarang:** nilai wajib di constructor builder; sisanya opsional dengan default.
 
-**Tulis:** `public static class Builder` dengan `private final Tamu tamu; private final TipeKamar tipeKamar; private final LocalDate checkIn;` (constructor 3 argumen), lalu `jumlahMalam = 1`, `jumlahTamu = 1`, `sarapan = false`, `extraBed = false`, `permintaanKhusus = ""`, `kodeVoucher = null`.
+**Tulis:** `public class ReservasiBuilder` dengan `private final Tamu tamu; private final TipeKamar tipeKamar; private final LocalDate checkIn;` (constructor 3 argumen), lalu `jumlahMalam = 1`, `jumlahTamu = 1`, `sarapan = false`, `extraBed = false`, `permintaanKhusus = ""`, `kodeVoucher = null`.
 
 **Cek:** kompilasi tanpa error.
 
-### Langkah 6 – Builder: 6 method opsional return this
+### Langkah 6 – ReservasiBuilder: 6 method opsional return this
 
-**File:** `src/builder/Reservasi.java` (inner class)
+**File:** `src/builder/ReservasiBuilder.java`
 
 **Kenapa sekarang:** langkah bernama yang bisa dirantai.
 
@@ -189,9 +189,9 @@ src/
 
 **Cek:** pemanggilan bisa dirantai dengan titik.
 
-### Langkah 7 – Builder.build(): 4 validasi berurutan + hitung total
+### Langkah 7 – ReservasiBuilder.build(): 4 validasi berurutan + hitung total
 
-**File:** `src/builder/Reservasi.java` (inner class)
+**File:** `src/builder/ReservasiBuilder.java`
 
 **Kenapa sekarang:** satu tempat pemeriksaan sebelum objek dibuat.
 
@@ -201,7 +201,7 @@ src/
 3. `jumlahTamu > kapasitas + (extraBed ? 1 : 0)` -> `"jumlah tamu " + jumlahTamu + " melebihi kapasitas " + tipeKamar + " (" + kapasitas + (extraBed ? " + 1 extra bed" : "") + ")"`
 4. `kodeVoucher != null && !kodeVoucher.startsWith("HTL-")` -> `"kode voucher harus diawali HTL-"`
 
-Lalu `total = jumlahMalam * (harga + (extraBed ? 100000 : 0) + (sarapan ? jumlahTamu * 50000 : 0))` dan `return new Reservasi(this, total);`.
+Lalu `total = jumlahMalam * (harga + (extraBed ? 100000 : 0) + (sarapan ? jumlahTamu * 50000 : 0))` dan `return new Reservasi(tamu, tipeKamar, checkIn, jumlahMalam, jumlahTamu, sarapan, extraBed, permintaanKhusus, kodeVoucher, total);`.
 
 **Cek:** setiap pelanggaran dilempar `IllegalStateException` dengan pesan tepat.
 
@@ -267,7 +267,7 @@ Builder (slide 40):
 - [x] Nilai wajib di constructor Builder -> `Builder(Tamu, TipeKamar, LocalDate)`
 - [x] Nilai opsional method `return this` -> `jumlahMalam(...)`, `denganSarapan()`, dst.
 - [x] `build()` memeriksa nilai -> 4 validasi berurutan
-- [x] Constructor produk private -> `private Reservasi(Builder b, long total)`
+- [x] Constructor produk tidak public -> `Reservasi(...)` package-private, hanya `ReservasiBuilder` yang memakai
 - [x] Produk tanpa setter setelah jadi
 
 ## Kelebihan & Biaya

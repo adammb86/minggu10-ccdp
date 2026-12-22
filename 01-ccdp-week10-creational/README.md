@@ -128,7 +128,7 @@ sequenceDiagram
 | Creator (abstract) | `factorymethod.Reminder` |
 | Concrete creator | `EmailReminder`, `WhatsappReminder`, `TelegramReminder` |
 | Produk Builder | `builder.BookLoan` |
-| Builder | `BookLoan.Builder` |
+| Builder | `BookLoanBuilder` |
 
 ## Struktur Folder
 ```
@@ -144,7 +144,7 @@ src/
 │                     Reminder, EmailReminder, WhatsappReminder, TelegramReminder, FactoryMethodDemo
 │   ├── before/       LibraryServiceBefore, BeforeFactoryDemo
 │   └── simplefactory/ SenderFactory, ReminderService, SimpleFactoryDemo
-├── builder/          BookLoan, BuilderDemo
+├── builder/          BookLoan, BookLoanBuilder, BuilderDemo
 │   └── before/       BookLoan, BeforeBuilderDemo
 └── kuncijawaban/     latihan1..latihan4
 ```
@@ -571,16 +571,16 @@ Demo mencetak judul, lalu `new BookLoan(budi, cleanCode, 14, "email", null, fals
 
 ### Langkah D2 – builder/BookLoan: produk
 **File:** `src/builder/BookLoan.java`
-**Kenapa sekarang:** produk Builder di langkah D3 membutuhkan field final + constructor private.
-**Tulis:** field `private final` (`anggota`, `buku`, `dueInDays`, `kanal`, `note`, `reminder`, `sms`), constructor `private BookLoan(Builder b)`, getter semua field, dan `toString()` dengan format slide 33.
-**Cek:** `new BookLoan(...)` di luar class -> compile error.
+**Kenapa sekarang:** produk Builder di langkah D3 membutuhkan field final + constructor yang tidak bisa dipakai dari luar package.
+**Tulis:** field `private final` (`anggota`, `buku`, `dueInDays`, `kanal`, `note`, `reminder`, `sms`), constructor package-private `BookLoan(Anggota, Buku, int, String, String, boolean, boolean)`, getter semua field, dan `toString()` dengan format slide 33.
+**Cek:** `new BookLoan(...)` di luar package `builder` -> compile error.
 
-### Langkah D3 – BookLoan.Builder
-**File:** `src/builder/BookLoan.java` (inner class)
+### Langkah D3 – BookLoanBuilder
+**File:** `src/builder/BookLoanBuilder.java` (class terpisah, relasi uses ke `BookLoan`)
 **Kenapa sekarang:** nilai wajib -> nilai opsional -> method return this -> build().
 **Tulis:**
 ```java
-public static class Builder {
+public class BookLoanBuilder {
     // (1) nilai wajib di constructor Builder
     private final Anggota anggota;
     private final Buku buku;
@@ -590,22 +590,22 @@ public static class Builder {
     private boolean reminder = false;
     private boolean sms = false;
 
-    public Builder(Anggota anggota, Buku buku) {
+    public BookLoanBuilder(Anggota anggota, Buku buku) {
         this.anggota = anggota;
         this.buku = buku;
     }
 
     // (2) langkah opsional mengembalikan this
-    public Builder dueInDays(int n) { dueInDays = n; return this; }
-    public Builder notifyVia(String k) { kanal = k; return this; }
-    public Builder note(String n) { note = n; return this; }
-    public Builder withReminder() { reminder = true; return this; }
-    public Builder viaSms() { sms = true; return this; }
+    public BookLoanBuilder dueInDays(int n) { dueInDays = n; return this; }
+    public BookLoanBuilder notifyVia(String k) { kanal = k; return this; }
+    public BookLoanBuilder note(String n) { note = n; return this; }
+    public BookLoanBuilder withReminder() { reminder = true; return this; }
+    public BookLoanBuilder viaSms() { sms = true; return this; }
 
     // (3) build() memeriksa dulu
     public BookLoan build() {
         if (dueInDays <= 0) throw new IllegalStateException("dueInDays must be more than 0");
-        return new BookLoan(this);
+        return new BookLoan(anggota, buku, dueInDays, kanal, note, reminder, sms);
     }
 }
 ```
@@ -614,7 +614,7 @@ public static class Builder {
 ### Langkah D4 – BuilderDemo
 **File:** `src/builder/BuilderDemo.java`
 **Kenapa sekarang:** output slide 33.
-**Tulis:** pinjaman valid `.dueInDays(14).notifyVia("whatsapp").note("Return at desk 2").withReminder().build()`, lalu try `new BookLoan.Builder(budi, cleanCode).dueInDays(0).build()` dengan catch `IllegalStateException` -> `"Rejected: " + e.getMessage()`.
+**Tulis:** pinjaman valid `.dueInDays(14).notifyVia("whatsapp").note("Return at desk 2").withReminder().build()`, lalu try `new BookLoanBuilder(budi, cleanCode).dueInDays(0).build()` dengan catch `IllegalStateException` -> `"Rejected: " + e.getMessage()`.
 **Cek:** output sama dengan slide 33.
 
 **Checkpoint grup D:** `BeforeBuilderDemo` memperlihatkan argumen tertukar; `BuilderDemo` memperlihatkan langkah bernama + validasi.
@@ -714,10 +714,10 @@ Rejected: dueInDays must be more than 0
 - [x] Kanal baru = subclass baru -> `TelegramReminder` tanpa mengedit class lama
 
 **Builder (slide 40):**
-- [x] Nilai wajib di constructor Builder -> `Builder(Anggota, Buku)`
+- [x] Nilai wajib di constructor Builder -> `BookLoanBuilder(Anggota, Buku)`
 - [x] Nilai opsional berupa method `return this` -> `dueInDays(...)`, `notifyVia(...)`, dst.
 - [x] `build()` memeriksa nilai -> cek `dueInDays > 0`
-- [x] Constructor produk private -> `private BookLoan(Builder b)`
+- [x] Constructor produk tidak public -> `BookLoan(...)` package-private, hanya `BookLoanBuilder` yang memakai
 - [x] Produk tanpa setter setelah jadi
 
 ## Kelebihan & Biaya

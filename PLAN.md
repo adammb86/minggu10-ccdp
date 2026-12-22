@@ -94,6 +94,7 @@ export PATH="$JAVA_HOME/bin:$PATH"
 8. Error validasi dilempar sebagai exception dengan pesan persis seperti plan; class demo menangkapnya dan mencetak sesuai format plan.
 9. Komentar hanya untuk menandai elemen pattern, format `// (1) constructor private`. Tidak ada komentar lain.
 10. Encoding file UTF-8, akhir baris LF.
+11. Builder ditulis sebagai **class terpisah** (bukan inner class) agar sesuai diagram class yang berelasi `uses`; constructor produk tidak public (package-private, hanya Builder di package yang sama yang memakainya).
 
 ---
 
@@ -264,7 +265,7 @@ src/
 │   │                 Reminder, EmailReminder, WhatsappReminder, TelegramReminder, FactoryMethodDemo
 │   ├── before/       LibraryServiceBefore, BeforeFactoryDemo
 │   └── simplefactory/ SenderFactory, ReminderService, SimpleFactoryDemo
-├── builder/          BookLoan, BuilderDemo
+├── builder/          BookLoan, BookLoanBuilder, BuilderDemo
 │   └── before/       BookLoan, BeforeBuilderDemo
 └── kuncijawaban/     latihan1..latihan4 (bagian 14.2)
 ```
@@ -435,9 +436,9 @@ Oops: reminder and sms were swapped, but it still compiles.
 #### `builder` (slide 31–33)
 | Bagian | Spesifikasi |
 | --- | --- |
-| Produk `BookLoan` | Field `private final`: `Anggota anggota`, `Buku buku`, `int dueInDays`, `String kanal`, `String note`, `boolean reminder`, `boolean sms`. **Tanpa setter.** `// (4) constructor produk private` -> `private BookLoan(Builder b)`. Getter semua field. `toString()` = `anggota.getNama() + " borrows \"" + buku.getJudul() + "\" for " + dueInDays + " days, notify via " + kanal + ", reminder " + reminder + ", note: " + note` |
-| `public static class Builder` | `// (1) nilai wajib di constructor Builder` -> field `private final Anggota anggota; private final Buku buku;` dan `public Builder(Anggota anggota, Buku buku)`. Field opsional + default: `dueInDays = 7`, `kanal = "email"`, `note = ""`, `reminder = false`, `sms = false`. `// (2) langkah opsional mengembalikan this` -> `dueInDays(int)`, `notifyVia(String)`, `note(String)`, `withReminder()`, `viaSms()`. `// (3) build() memeriksa dulu` -> `if (dueInDays <= 0) throw new IllegalStateException("dueInDays must be more than 0"); return new BookLoan(this);` |
-| `BuilderDemo` | Cetak `new BookLoan.Builder(budi, cleanCode).dueInDays(14).notifyVia("whatsapp").note("Return at desk 2").withReminder().build()`; lalu try `new BookLoan.Builder(budi, cleanCode).dueInDays(0).build()` dan catch `IllegalStateException` -> cetak `"Rejected: " + e.getMessage()` |
+| Produk `BookLoan` | Field `private final`: `Anggota anggota`, `Buku buku`, `int dueInDays`, `String kanal`, `String note`, `boolean reminder`, `boolean sms`. **Tanpa setter.** `// (4) constructor produk tidak public` -> `BookLoan(...)` package-private (hanya `BookLoanBuilder` yang memakainya). Getter semua field. `toString()` = `anggota.getNama() + " borrows \"" + buku.getJudul() + "\" for " + dueInDays + " days, notify via " + kanal + ", reminder " + reminder + ", note: " + note` |
+| `BookLoanBuilder` (class terpisah, relasi `uses` ke `BookLoan`) | `// (1) nilai wajib di constructor Builder` -> field `private final Anggota anggota; private final Buku buku;` dan `public BookLoanBuilder(Anggota anggota, Buku buku)`. Field opsional + default: `dueInDays = 7`, `kanal = "email"`, `note = ""`, `reminder = false`, `sms = false`. `// (2) langkah opsional mengembalikan this` -> `dueInDays(int)`, `notifyVia(String)`, `note(String)`, `withReminder()`, `viaSms()` (tipe kembali `BookLoanBuilder`). `// (3) build() memeriksa dulu` -> `if (dueInDays <= 0) throw new IllegalStateException("dueInDays must be more than 0"); return new BookLoan(anggota, buku, dueInDays, kanal, note, reminder, sms);` |
+| `BuilderDemo` | Cetak `new BookLoanBuilder(budi, cleanCode).dueInDays(14).notifyVia("whatsapp").note("Return at desk 2").withReminder().build()`; lalu try `new BookLoanBuilder(budi, cleanCode).dueInDays(0).build()` dan catch `IllegalStateException` -> cetak `"Rejected: " + e.getMessage()` |
 
 Output `builder.BuilderDemo`:
 ```
@@ -482,8 +483,8 @@ Untuk setiap demo berikut, secara berurutan: cetak judul, panggil `XxxDemo.main(
 | C7 | `EmailReminder`, `WhatsappReminder` -> `FactoryMethodDemo` (tanpa telegram dulu) | | 2 baris + baris overload |
 | C8 | **Simulasi kebutuhan baru:** `TelegramReminder` + tambah ke array | 0 class lama diedit | Output final |
 | D1 | `builder/before/BookLoan` -> `BeforeBuilderDemo` | | Tertukar tapi compile |
-| D2 | `builder/BookLoan`: field final + constructor private + getter + `toString` | | – |
-| D3 | `BookLoan.Builder`: wajib -> opsional -> method `return this` -> `build()` | | – |
+| D2 | `builder/BookLoan`: field final + constructor tidak public + getter + `toString` | – |
+| D3 | `builder/BookLoanBuilder` (class terpisah): wajib -> opsional -> method `return this` -> `build()` | – |
 | D4 | `BuilderDemo` | | Output slide 33 |
 | E1 | `Main` | | Semua demo tampil |
 
@@ -706,7 +707,7 @@ src/
 ├── Main.java
 ├── model/      Tamu, TipeKamar, Rupiah
 ├── before/     Reservasi, BeforeDemo
-├── builder/    Reservasi, BuilderDemo
+├── builder/    Reservasi, ReservasiBuilder, BuilderDemo
 └── kuncijawaban/ latihan1..latihan4
 ```
 
@@ -718,16 +719,16 @@ src/
 | `model.Rupiah` | `public static String format(long n) { return "Rp" + String.format(Locale.GERMANY, "%,d", n); }` -> `Rp2.300.000` (sudah diuji) |
 | `before.Reservasi` | Constructor publik 9 argumen, urutan: `(Tamu tamu, TipeKamar tipeKamar, LocalDate checkIn, int jumlahMalam, int jumlahTamu, boolean sarapan, boolean extraBed, String permintaanKhusus, String kodeVoucher)`; menghitung total di constructor; tanpa validasi. `toString()` sama dengan versi Builder |
 | `before.BeforeDemo` | Cetak `"Diinginkan: sarapan ya, extra bed tidak"`; cetak `new Reservasi(sinta, TipeKamar.DELUXE, LocalDate.now().plusDays(3), 2, 1, false, true, "", null)` (sengaja tertukar); cetak `"Ups: argumen sarapan dan extraBed tertukar, tetapi tetap compile."` |
-| `builder.Reservasi` (produk) | Field `private final` untuk 9 field + `long total`. Tanpa setter. `private Reservasi(Builder b, long total)`. Getter: `getTamu`, `getTipeKamar`, `getCheckIn`, `getJumlahMalam`, `getJumlahTamu`, `isSarapan`, `isExtraBed`, `getPermintaanKhusus`, `getKodeVoucher`, `getTotal` |
+| `builder.Reservasi` (produk) | Field `private final` untuk 9 field + `long total`. Tanpa setter. Constructor tidak public (package-private) dengan parameter lengkap, hanya dipanggil `ReservasiBuilder`. Getter: `getTamu`, `getTipeKamar`, `getCheckIn`, `getJumlahMalam`, `getJumlahTamu`, `isSarapan`, `isExtraBed`, `getPermintaanKhusus`, `getKodeVoucher`, `getTotal` |
 | `toString()` | `"Reservasi " + tamu.getNama() + ": " + tipeKamar + ", " + jumlahMalam + " malam, " + jumlahTamu + " tamu, sarapan " + (sarapan ? "ya" : "tidak") + ", extra bed " + (extraBed ? "ya" : "tidak") + ", total " + Rupiah.format(total)` ditambah `", catatan: " + permintaanKhusus` **hanya jika** `permintaanKhusus` tidak kosong |
-| `builder.Reservasi.Builder` | `public static class Builder`. Constructor `Builder(Tamu tamu, TipeKamar tipeKamar, LocalDate checkIn)`. Method opsional yang mengembalikan `this`: `jumlahMalam(int)`, `jumlahTamu(int)`, `denganSarapan()`, `denganExtraBed()`, `permintaanKhusus(String)`, `kodeVoucher(String)` |
-| `build()` | Validasi **berurutan**, masing-masing `throw new IllegalStateException(...)`: (1) `checkIn.isBefore(LocalDate.now())` -> `"tanggal check-in tidak boleh di masa lalu"`; (2) `jumlahMalam <= 0` -> `"jumlahMalam harus lebih dari 0"`; (3) `jumlahTamu > kapasitas + (extraBed ? 1 : 0)` -> `"jumlah tamu " + jumlahTamu + " melebihi kapasitas " + tipeKamar + " (" + kapasitas + (extraBed ? " + 1 extra bed" : "") + ")"`; (4) `kodeVoucher != null && !kodeVoucher.startsWith("HTL-")` -> `"kode voucher harus diawali HTL-"`. Lalu hitung total dan `return new Reservasi(this, total);` |
+| `builder.ReservasiBuilder` (class terpisah, relasi `uses` ke `Reservasi`) | Constructor `ReservasiBuilder(Tamu tamu, TipeKamar tipeKamar, LocalDate checkIn)`. Method opsional yang mengembalikan `this` (tipe kembali `ReservasiBuilder`): `jumlahMalam(int)`, `jumlahTamu(int)`, `denganSarapan()`, `denganExtraBed()`, `permintaanKhusus(String)`, `kodeVoucher(String)` |
+| `build()` | Validasi **berurutan**, masing-masing `throw new IllegalStateException(...)`: (1) `checkIn.isBefore(LocalDate.now())` -> `"tanggal check-in tidak boleh di masa lalu"`; (2) `jumlahMalam <= 0` -> `"jumlahMalam harus lebih dari 0"`; (3) `jumlahTamu > kapasitas + (extraBed ? 1 : 0)` -> `"jumlah tamu " + jumlahTamu + " melebihi kapasitas " + tipeKamar + " (" + kapasitas + (extraBed ? " + 1 extra bed" : "") + ")"`; (4) `kodeVoucher != null && !kodeVoucher.startsWith("HTL-")` -> `"kode voucher harus diawali HTL-"`. Lalu hitung total dan `return new Reservasi(tamu, tipeKamar, checkIn, jumlahMalam, jumlahTamu, sarapan, extraBed, permintaanKhusus, kodeVoucher, total);` |
 | `builder.BuilderDemo` | (a) cetak reservasi valid (kode di bawah); (b) 3 percobaan dalam try/catch, masing-masing mencetak `"Ditolak: " + e.getMessage()`: `jumlahMalam(0)`; `jumlahTamu(4).denganExtraBed()` pada DELUXE; `kodeVoucher("DISKON10")`. Semua memakai `sinta`, `TipeKamar.DELUXE`, `LocalDate.now().plusDays(3)` |
 | `Main` | `=== Before ===`, `=== Builder ===` |
 
 Data contoh: `new Tamu("Sinta", "0813-3333")`.
 ```java
-Reservasi r = new Reservasi.Builder(sinta, TipeKamar.DELUXE, LocalDate.now().plusDays(3))
+Reservasi r = new ReservasiBuilder(sinta, TipeKamar.DELUXE, LocalDate.now().plusDays(3))
         .jumlahMalam(2)
         .jumlahTamu(3)
         .denganExtraBed()
@@ -758,10 +759,10 @@ Cek hitungan: 2 × (900.000 + 100.000 + 3 × 50.000) = 2.300.000.
 | 1 | Persiapan proyek | – |
 | 2 | `model/Tamu` -> `model/TipeKamar` -> `model/Rupiah` | – |
 | 3 | `before/Reservasi` -> `before/BeforeDemo` | Tertukar tapi compile |
-| 4 | `builder/Reservasi`: field final, constructor private, getter, `toString` | – |
-| 5 | `Builder`: field wajib + constructor, field opsional + default | – |
-| 6 | `Builder`: 6 method opsional `return this` | – |
-| 7 | `Builder.build()`: 4 validasi berurutan + hitung total | – |
+| 4 | `builder/Reservasi` (produk): field final, constructor tidak public, getter, `toString` | – |
+| 5 | `builder/ReservasiBuilder`: field wajib + constructor, field opsional + default | – |
+| 6 | `ReservasiBuilder`: 6 method opsional `return this` | – |
+| 7 | `ReservasiBuilder.build()`: 4 validasi berurutan + hitung total | – |
 | 8 | `builder/BuilderDemo` | 1 valid + 3 ditolak |
 | 9 | `Main` | – |
 
@@ -956,7 +957,7 @@ src/
 ├── Main.java
 ├── model/      UkuranPizza, Rupiah
 ├── before/     Pizza, BeforeDemo
-└── builder/    Pizza, BuilderDemo
+└── builder/    Pizza, PizzaBuilder, BuilderDemo
 ```
 
 ### 13.3 Spesifikasi class
@@ -966,14 +967,14 @@ src/
 | `model.Rupiah` | `public static String format(long n) { return "Rp" + String.format(Locale.GERMANY, "%,d", n); }` (sama dengan Proyek 4) |
 | `before.Pizza` | Constructor publik 7 argumen, urutan: `(String pemesan, UkuranPizza ukuran, String rotiTepi, int jumlahTopping, boolean extraKeju, String catatan, String kodePromo)`; menghitung total di constructor; tanpa validasi. `toString()` sama dengan versi Builder |
 | `before.BeforeDemo` | Cetak `"Diinginkan: extra keju ya, topping tidak"`; buat `new Pizza("Rina", UkuranPizza.BESAR, "reguler", 1, false, "", null)` (sengaja tertukar) dan cetak; cetak `"Oops: argumen topping dan extraKeju tertukar, tetapi tetap compile."` |
-| `builder.Pizza` (produk) | Field `private final` untuk 7 field + `long total`. Tanpa setter. `private Pizza(Builder b, long total)`. Getter semua field. `toString()` = `"Pizza " + pemesan + ": " + ukuran + ", roti " + rotiTepi + ", " + jumlahTopping + " topping, extra keju " + (extraKeju ? "ya" : "tidak") + ", total " + Rupiah.format(total)` ditambah `", catatan: " + catatan` **hanya jika** catatan tidak kosong |
-| `builder.Pizza.Builder` | `public static class Builder`. Constructor `Builder(String pemesan, UkuranPizza ukuran)`. Method opsional `return this`: `rotiTepi(String)`, `jumlahTopping(int)`, `denganExtraKeju()`, `catatan(String)`, `kodePromo(String)` |
-| `build()` | Validasi **berurutan**: (1) `pemesan == null || pemesan.isEmpty()` -> `"nama pemesan tidak boleh kosong"`; (2) `jumlahTopping < 0` -> `"jumlahTopping tidak boleh negatif"`; (3) `jumlahTopping > 4` -> `"jumlahTopping maksimal 4"`; (4) `kodePromo != null && !kodePromo.startsWith("PIZZA-")` -> `"kode promo harus diawali PIZZA-"`. Lalu hitung total dan `return new Pizza(this, total);` |
+| `builder.Pizza` (produk) | Field `private final` untuk 7 field + `long total`. Tanpa setter. Constructor tidak public (package-private) dengan parameter lengkap, hanya dipanggil `PizzaBuilder`. Getter semua field. `toString()` = `"Pizza " + pemesan + ": " + ukuran + ", roti " + rotiTepi + ", " + jumlahTopping + " topping, extra keju " + (extraKeju ? "ya" : "tidak") + ", total " + Rupiah.format(total)` ditambah `", catatan: " + catatan` **hanya jika** catatan tidak kosong |
+| `builder.PizzaBuilder` (class terpisah, relasi `uses` ke `Pizza`) | Constructor `PizzaBuilder(String pemesan, UkuranPizza ukuran)`. Method opsional `return this` (tipe kembali `PizzaBuilder`): `rotiTepi(String)`, `jumlahTopping(int)`, `denganExtraKeju()`, `catatan(String)`, `kodePromo(String)` |
+| `build()` | Validasi **berurutan**: (1) `pemesan == null || pemesan.isEmpty()` -> `"nama pemesan tidak boleh kosong"`; (2) `jumlahTopping < 0` -> `"jumlahTopping tidak boleh negatif"`; (3) `jumlahTopping > 4` -> `"jumlahTopping maksimal 4"`; (4) `kodePromo != null && !kodePromo.startsWith("PIZZA-")` -> `"kode promo harus diawali PIZZA-"`. Lalu hitung total dan `return new Pizza(pemesan, ukuran, rotiTepi, jumlahTopping, extraKeju, catatan, kodePromo, total);` |
 | `builder.BuilderDemo` | (a) cetak pesanan valid (kode di bawah); (b) 3 percobaan dalam try/catch, masing-masing mencetak `"Ditolak: " + e.getMessage()`: `"", BESAR` (nama kosong); `.jumlahTopping(5)`; `.kodePromo("HEMAT")`. Semua memakai `"Rina"` dan `BESAR` |
 | `Main` | `=== Before ===`, `=== Builder ===` |
 
 ```java
-Pizza p = new Pizza.Builder("Rina", UkuranPizza.BESAR)
+Pizza p = new PizzaBuilder("Rina", UkuranPizza.BESAR)
         .rotiTepi("tipis")
         .jumlahTopping(3)
         .denganExtraKeju()
@@ -1003,10 +1004,10 @@ Cek hitungan: 120000 + 3 x 12000 + 10000 = 166000.
 | 1 | Persiapan proyek | – |
 | 2 | `model/UkuranPizza` -> `model/Rupiah` | – |
 | 3 | `before/Pizza` -> `before/BeforeDemo` | Tertukar tapi compile |
-| 4 | `builder/Pizza`: field final, constructor private, getter, `toString` | – |
-| 5 | `Builder`: field wajib + constructor, field opsional + default | – |
-| 6 | `Builder`: 5 method opsional `return this` | – |
-| 7 | `Builder.build()`: 4 validasi berurutan + hitung total | – |
+| 4 | `builder/Pizza` (produk): field final, constructor tidak public, getter, `toString` | – |
+| 5 | `builder/PizzaBuilder`: field wajib + constructor, field opsional + default | – |
+| 6 | `PizzaBuilder`: 5 method opsional `return this` | – |
+| 7 | `PizzaBuilder.build()`: 4 validasi berurutan + hitung total | – |
 | 8 | `builder/BuilderDemo` | 1 valid + 3 ditolak |
 | 9 | `Main` | Semua demo tampil |
 

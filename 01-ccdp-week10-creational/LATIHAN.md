@@ -50,10 +50,10 @@ DclConfig objects created: 1
 ## Latihan 4 – Builder: batas perpanjangan (⭐⭐)
 **Pattern:** Builder
 **Tujuan:** Menambah aturan baru pada builder sambil menjaga satu tempat validasi.
-**Soal:** Perpustakaan membatasi perpanjangan pinjaman: field baru `maxRenewals` (default 0, hanya boleh 0 sampai 3). Tambahkan method `.maxRenewals(int)` pada `BookLoan.Builder`, validasi di `build()`, dan tampilkan nilainya di `toString()`.
+**Soal:** Perpustakaan membatasi perpanjangan pinjaman: field baru `maxRenewals` (default 0, hanya boleh 0 sampai 3). Tambahkan method `.maxRenewals(int)` pada `BookLoanBuilder`, validasi di `build()`, dan tampilkan nilainya di `toString()`.
 **Batasan:** Tidak boleh menambah setter di produk; validasi tetap di satu tempat, yaitu `build()`.
 **Petunjuk:**
-1. Salin `builder.BookLoan` ke package `latihan.latihan4`, tambah field `maxRenewals` di produk dan di Builder.
+1. Salin `builder.BookLoan` dan `builder.BookLoanBuilder` ke package `latihan.latihan4`, tambah field `maxRenewals` di produk dan di builder.
 2. Demo: pinjaman seperti `BuilderDemo` + `.maxRenewals(2)` (valid), lalu `.maxRenewals(5)` (ditolak).
 **Output yang diharapkan:**
 ```

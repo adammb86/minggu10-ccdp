@@ -33,7 +33,7 @@ Oops: argumen topping dan extraKeju tertukar, tetapi tetap compile.
 ## Solusi (After)
 
 ```java
-Pizza p = new Pizza.Builder("Rina", UkuranPizza.BESAR)
+Pizza p = new PizzaBuilder("Rina", UkuranPizza.BESAR)
         .rotiTepi("tipis")
         .jumlahTopping(3)
         .denganExtraKeju()
@@ -87,16 +87,16 @@ classDiagram
         -Pizza(b, total)
         +getTotal() long
     }
-    class Builder {
-        +Builder(pemesan, ukuran)
-        +rotiTepi(s) Builder
-        +jumlahTopping(n) Builder
-        +denganExtraKeju() Builder
-        +catatan(s) Builder
-        +kodePromo(s) Builder
+    class PizzaBuilder {
+        +PizzaBuilder(pemesan, ukuran)
+        +rotiTepi(s) PizzaBuilder
+        +jumlahTopping(n) PizzaBuilder
+        +denganExtraKeju() PizzaBuilder
+        +catatan(s) PizzaBuilder
+        +kodePromo(s) PizzaBuilder
         +build() Pizza
     }
-    Pizza ..> Builder
+    PizzaBuilder ..> Pizza : uses
     Pizza ..> UkuranPizza
 ```
 
@@ -104,7 +104,7 @@ classDiagram
 
 ```mermaid
 flowchart TD
-    A[new Pizza.Builder Rina BESAR] --> B[.rotiTepi tipis]
+    A[new PizzaBuilder Rina BESAR] --> B[.rotiTepi tipis]
     B --> C[.jumlahTopping 3]
     C --> D[.denganExtraKeju]
     D --> E[.catatan Tanpa bawang]
@@ -118,7 +118,7 @@ flowchart TD
 | Peran pattern | Class |
 | --- | --- |
 | Product | `builder.Pizza` |
-| Builder | `builder.Pizza.Builder` |
+| Builder | `builder.PizzaBuilder` |
 | Nilai wajib | `pemesan`, `ukuran` (constructor Builder) |
 | Validasi | `build()` (4 aturan berurutan) |
 
@@ -129,7 +129,7 @@ src/
 ├── Main.java
 ├── model/      UkuranPizza, Rupiah
 ├── before/     Pizza, BeforeDemo
-└── builder/    Pizza, BuilderDemo
+└── builder/    Pizza, PizzaBuilder, BuilderDemo
 ```
 
 ## Urutan Pembuatan Class (Buat Ulang dari Nol)
@@ -196,23 +196,23 @@ public class Rupiah {
 
 **Kenapa sekarang:** produk untuk Builder di langkah berikutnya.
 
-**Tulis:** field `private final` untuk 7 field + `long total`; constructor `private Pizza(Builder b, long total)`; getter semua field; `toString()` dengan format di atas plus `", catatan: " + catatan` hanya jika catatan tidak kosong.
+**Tulis:** field `private final` untuk 7 field + `long total`; constructor package-private `Pizza(pemesan, ukuran, rotiTepi, jumlahTopping, extraKeju, catatan, kodePromo, total)`; getter semua field; `toString()` dengan format di atas plus `", catatan: " + catatan` hanya jika catatan tidak kosong.
 
-**Cek:** `new Pizza(...)` di luar class -> compile error.
+**Cek:** `new Pizza(...)` di luar package `builder` -> compile error.
 
-### Langkah 5 – Builder: field wajib + constructor, field opsional + default
+### Langkah 5 – PizzaBuilder: field wajib + constructor, field opsional + default
 
-**File:** `src/builder/Pizza.java` (inner class)
+**File:** `src/builder/PizzaBuilder.java` (class terpisah, relasi uses ke `Pizza`)
 
-**Kenapa sekarang:** nilai wajib di constructor Builder; sisanya opsional dengan default.
+**Kenapa sekarang:** nilai wajib di constructor builder; sisanya opsional dengan default.
 
-**Tulis:** `public static class Builder` dengan `private final String pemesan; private final UkuranPizza ukuran;` (constructor 2 argumen), lalu `rotiTepi = "reguler"`, `jumlahTopping = 0`, `extraKeju = false`, `catatan = ""`, `kodePromo = null`.
+**Tulis:** `public class PizzaBuilder` dengan `private final String pemesan; private final UkuranPizza ukuran;` (constructor 2 argumen), lalu `rotiTepi = "reguler"`, `jumlahTopping = 0`, `extraKeju = false`, `catatan = ""`, `kodePromo = null`.
 
 **Cek:** kompilasi tanpa error.
 
-### Langkah 6 – Builder: 5 method opsional return this
+### Langkah 6 – PizzaBuilder: 5 method opsional return this
 
-**File:** `src/builder/Pizza.java` (inner class)
+**File:** `src/builder/PizzaBuilder.java`
 
 **Kenapa sekarang:** langkah bernama yang bisa dirantai.
 
@@ -220,9 +220,9 @@ public class Rupiah {
 
 **Cek:** pemanggilan bisa dirantai dengan titik.
 
-### Langkah 7 – Builder.build(): 4 validasi berurutan + hitung total
+### Langkah 7 – PizzaBuilder.build(): 4 validasi berurutan + hitung total
 
-**File:** `src/builder/Pizza.java` (inner class)
+**File:** `src/builder/PizzaBuilder.java`
 
 **Kenapa sekarang:** satu tempat pemeriksaan sebelum objek dibuat.
 
@@ -233,7 +233,7 @@ public class Rupiah {
 3. `jumlahTopping > 4` -> `"jumlahTopping maksimal 4"`
 4. `kodePromo != null && !kodePromo.startsWith("PIZZA-")` -> `"kode promo harus diawali PIZZA-"`
 
-Lalu `total = ukuran.getHarga() + jumlahTopping * 12000 + (extraKeju ? 10000 : 0)` dan `return new Pizza(this, total);`.
+Lalu `total = ukuran.getHarga() + jumlahTopping * 12000 + (extraKeju ? 10000 : 0)` dan `return new Pizza(pemesan, ukuran, rotiTepi, jumlahTopping, extraKeju, catatan, kodePromo, total);`.
 
 **Cek:** setiap pelanggaran dilempar `IllegalStateException` dengan pesan tepat.
 
@@ -243,7 +243,7 @@ Lalu `total = ukuran.getHarga() + jumlahTopping * 12000 + (extraKeju ? 10000 : 0
 
 **Kenapa sekarang:** 1 pesanan valid + 3 yang ditolak.
 
-**Tulis:** pesanan valid seperti di Solusi; lalu 3 try/catch masing-masing mencetak `"Ditolak: " + e.getMessage()`: `new Builder("", BESAR)`; `.jumlahTopping(5)`; `.kodePromo("HEMAT")`. Semua memakai `"Rina"` dan `BESAR`.
+**Tulis:** pesanan valid seperti di Solusi; lalu 3 try/catch masing-masing mencetak `"Ditolak: " + e.getMessage()`: `new PizzaBuilder("", BESAR)`; `.jumlahTopping(5)`; `.kodePromo("HEMAT")`. Semua memakai `"Rina"` dan `BESAR`.
 
 **Cek:** output sama dengan Contoh Output.
 
@@ -299,7 +299,7 @@ Builder (slide 40):
 - [x] Nilai wajib di constructor Builder -> `Builder(String, UkuranPizza)`
 - [x] Nilai opsional method `return this` -> `rotiTepi(...)`, `denganExtraKeju()`, dst.
 - [x] `build()` memeriksa nilai -> 4 validasi berurutan
-- [x] Constructor produk private -> `private Pizza(Builder b, long total)`
+- [x] Constructor produk tidak public -> `Pizza(...)` package-private, hanya `PizzaBuilder` yang memakai
 - [x] Produk tanpa setter setelah jadi
 
 ## Kelebihan & Biaya

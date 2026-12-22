@@ -13,14 +13,15 @@ public class Pizza {
     private final String kodePromo;
     private final long total;
 
-    private Pizza(Builder b, long total) {
-        this.pemesan = b.pemesan;
-        this.ukuran = b.ukuran;
-        this.rotiTepi = b.rotiTepi;
-        this.jumlahTopping = b.jumlahTopping;
-        this.extraKeju = b.extraKeju;
-        this.catatan = b.catatan;
-        this.kodePromo = b.kodePromo;
+    // (4) constructor produk tidak public, hanya PizzaBuilder yang memakai
+    Pizza(String pemesan, UkuranPizza ukuran, String rotiTepi, int jumlahTopping, boolean extraKeju, String catatan, String kodePromo, long total) {
+        this.pemesan = pemesan;
+        this.ukuran = ukuran;
+        this.rotiTepi = rotiTepi;
+        this.jumlahTopping = jumlahTopping;
+        this.extraKeju = extraKeju;
+        this.catatan = catatan;
+        this.kodePromo = kodePromo;
         this.total = total;
     }
 
@@ -62,62 +63,5 @@ public class Pizza {
             s = s + ", catatan: " + catatan;
         }
         return s;
-    }
-
-    public static class Builder {
-        private final String pemesan;
-        private final UkuranPizza ukuran;
-        private String rotiTepi = "reguler";
-        private int jumlahTopping = 0;
-        private boolean extraKeju = false;
-        private String catatan = "";
-        private String kodePromo = null;
-
-        public Builder(String pemesan, UkuranPizza ukuran) {
-            this.pemesan = pemesan;
-            this.ukuran = ukuran;
-        }
-
-        public Builder rotiTepi(String s) {
-            rotiTepi = s;
-            return this;
-        }
-
-        public Builder jumlahTopping(int n) {
-            jumlahTopping = n;
-            return this;
-        }
-
-        public Builder denganExtraKeju() {
-            extraKeju = true;
-            return this;
-        }
-
-        public Builder catatan(String s) {
-            catatan = s;
-            return this;
-        }
-
-        public Builder kodePromo(String s) {
-            kodePromo = s;
-            return this;
-        }
-
-        public Pizza build() {
-            if (pemesan == null || pemesan.isEmpty()) {
-                throw new IllegalStateException("nama pemesan tidak boleh kosong");
-            }
-            if (jumlahTopping < 0) {
-                throw new IllegalStateException("jumlahTopping tidak boleh negatif");
-            }
-            if (jumlahTopping > 4) {
-                throw new IllegalStateException("jumlahTopping maksimal 4");
-            }
-            if (kodePromo != null && !kodePromo.startsWith("PIZZA-")) {
-                throw new IllegalStateException("kode promo harus diawali PIZZA-");
-            }
-            long total = ukuran.getHarga() + jumlahTopping * 12000 + (extraKeju ? 10000 : 0);
-            return new Pizza(this, total);
-        }
     }
 }

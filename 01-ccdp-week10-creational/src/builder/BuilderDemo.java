@@ -7,7 +7,7 @@ public class BuilderDemo {
     public static void main(String[] args) {
         Anggota budi = new Anggota("Budi", "budi@mail.com", "0812-1111");
         Buku cleanCode = new Buku("Clean Code", 10000);
-        BookLoan loan = new BookLoan.Builder(budi, cleanCode)
+        BookLoan loan = new BookLoanBuilder(budi, cleanCode)
                 .dueInDays(14)
                 .notifyVia("whatsapp")
                 .note("Return at desk 2")
@@ -15,7 +15,7 @@ public class BuilderDemo {
                 .build();
         System.out.println(loan);
         try {
-            new BookLoan.Builder(budi, cleanCode).dueInDays(0).build();
+            new BookLoanBuilder(budi, cleanCode).dueInDays(0).build();
         } catch (IllegalStateException e) {
             System.out.println("Rejected: " + e.getMessage());
         }
