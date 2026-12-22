@@ -1314,7 +1314,7 @@ grep -rnE "case .*->" 0*/src
 - [ ] Output Proyek 1 sama dengan slide 7, 8, 25, 33.
 - [ ] Checklist Singleton (slide 38): constructor private, satu instance static, `getInstance()` satu-satunya pintu, ada versi thread-safe, tugas asli class tetap ada.
 - [ ] Checklist Factory Method (slide 39): parent punya `abstract create()`, setiap subclass mengembalikan product-nya, caller tidak menulis `new XxxSender()`, kanal baru = subclass baru.
-- [ ] Checklist Builder (slide 40): nilai wajib di constructor Builder, method opsional `return this`, `build()` memvalidasi, constructor produk private, tanpa setter.
+- [ ] Checklist Builder (slide 40): nilai wajib di constructor Builder, method opsional `return this`, `build()` memvalidasi, constructor produk tidak public (package-private), Builder berupa class terpisah, tanpa setter.
 - [ ] Setiap latihan punya soal, kunci, kode solusi (kecuali yang tertulis), dan expected output.
 - [ ] Setiap README punya 15 bagian; urutan pembuatan class bisa diikuti dari nol.
 - [ ] README induk memuat Alur Belajar Minggu 10 (tabel + diagram).
